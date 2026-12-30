@@ -1,0 +1,7 @@
+# Projekti on julkinen: ei kuitteja, varmuuskopioita eikä taulukoita tänne
+*.pdf
+*.csv
+*.jpg
+*.jpeg
+*.heic
+*varmuuskopio*

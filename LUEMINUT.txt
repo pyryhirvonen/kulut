@@ -1,0 +1,15 @@
+KUITIT JA KULUT
+
+Tietokoneella: pura zip-tiedosto ja avaa index.html selaimessa (Chrome tai Edge).
+Pidä kaikki tiedostot samassa kansiossa. Älä siirrä kansiota: selain liittää tiedot sen sijaintiin.
+
+Puhelimella: sovellus pitää laittaa verkko-osoitteeseen (esim. GitHub Pages tai Netlify).
+Avaa osoite puhelimella ja valitse selaimen valikosta "Lisää Koti-valikkoon" tai "Asenna sovellus".
+Osoitteessa on vain ohjelma. Kuitit ja kulut pysyvät omalla laitteellasi.
+
+Tiedot ovat vain selaimessa: jos tyhjennät selaimen tiedot, ne katoavat.
+Tallenna siksi varmuuskopio säännöllisesti (oikean yläkulman painike) ja suojaa se salasanalla.
+Älä lisää kuitteja, varmuuskopioita tai CSV-tiedostoja verkko-osoitteeseen.
+
+Mukana olevat avoimen lähdekoodin osat (Apache 2.0): pdf.js 3.11.174, Tesseract.js 5 ja sen suomen kielidata.
+Fontti Outfit (SIL Open Font License).

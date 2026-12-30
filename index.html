@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8">
+<!-- Selain estää yhteydet kaikkialle muualle kuin sovelluksen omaan osoitteeseen -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuitit ja kulut</title>
+<meta name="theme-color" content="#4fb3e8"><link rel="manifest" href="manifest.json"><link rel="icon" href="kuvake.png"><link rel="apple-touch-icon" href="kuvake.png">
+<meta name="apple-mobile-web-app-title" content="Kulut">
+<style>
+@font-face{font-family:Outfit;font-weight:600;src:url(lib/outfit.woff2)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#10223a;--soft:#52627a;--line:#d9e0e8;--sky:#4fb3e8;--on:#10223a;--bar:#2487bf;--pale:#c3e3f5;--card:#fff;--err:#b3261e;--acc:#ff7a1a}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1726;--ink:#eef4fa;--soft:#a5b5c8;--line:#27384d;--sky:#134a70;--on:#fff;--bar:#4fb3e8;--pale:#24506f;--card:#0f2035;--err:#ffb4ab}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;font-variant-numeric:tabular-nums}
+h1,h2,h3,.big{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}h2{font-size:24px}h3{font-size:18px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;cursor:pointer;border-radius:10px;padding:0 14px}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bar);outline-offset:2px}.top nav :focus-visible{outline-color:var(--on)}
+input:not([type=checkbox]):not([type=radio]),select{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--bar);flex:none}
+.in{max-width:1240px;margin:auto;padding:0 max(16px,4vw)}
+.top{background:var(--sky);color:var(--on);padding:14px 0 32px}
+.top>.in{display:grid;gap:20px 40px;grid-template:"nav nav" "fig form" "chart form" 1fr/minmax(0,1.25fr) minmax(0,1fr)}
+nav{grid-area:nav;display:flex;align-items:center;gap:4px}nav h1{font-size:20px;margin-right:auto}
+#month{font-weight:600;min-width:8.5em;text-align:center}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fig{grid-area:fig}.big{font-size:clamp(42px,8vw,76px);margin:2px 0 8px;white-space:nowrap}.left{font-weight:600;font-size:18px}
+.chart{grid-area:chart;position:relative;min-height:200px;margin-top:8px}.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.chart text{fill:var(--on);font-size:13px}
+#tip{position:absolute;top:-22px;pointer-events:none;background:var(--card);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:14px;white-space:nowrap}
+.add{grid-area:form;background:var(--card);color:var(--ink);border-radius:18px;padding:20px;display:grid;gap:12px;align-content:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.go{background:var(--acc);color:#10223a;font-weight:600;min-height:50px}.line{border:1.5px solid var(--line)}
+.add form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+label.f{font-size:14px;font-weight:500;color:var(--soft);display:block}label.f input,label.f select{margin-top:4px;color:var(--ink);font-weight:400}
+.err{color:var(--err);font-size:15px}.sub{color:var(--soft);font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.head{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+#over{position:fixed;inset:0;background:var(--sky);color:var(--on);display:grid;place-items:center;font:600 28px Outfit,sans-serif;opacity:.95;z-index:9}
+#note{background:var(--ink);color:var(--bg);padding:6px 0}#note .in{display:flex;align-items:center;justify-content:space-between;gap:12px}#note button{text-decoration:underline;font-weight:600;flex:none}
+#queue{background:var(--pale);padding:28px 0}#queue .q{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(150px,240px);gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--bar)}
+.q span{overflow-wrap:anywhere}
+.low{padding-block:36px 72px;display:grid;gap:44px 48px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}.side{display:grid;gap:44px}
+.cat{display:grid;grid-template-columns:1fr auto;gap:4px 12px;width:100%;padding:8px 0;text-align:left;border-radius:6px}
+.cat i{grid-column:1/-1;height:14px;border-radius:0 4px 4px 0;background:var(--bar);min-width:3px}.cat.m{font-weight:600;font-size:18px}
+.subs{margin:0 0 14px;padding-left:16px}.subs .cat{min-height:0;padding:5px 0}.subs i{height:7px;opacity:.65}
+.cat[aria-pressed=true]{color:var(--ink)}.cat[aria-pressed=true] i{background:var(--acc);opacity:1}.cat[aria-pressed=true] span:first-child{text-decoration:underline;text-underline-offset:3px}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin-top:14px}
+.cols button{height:190px;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;gap:4px}
+.cols i{width:24px;border-radius:4px 4px 0 0;background:var(--pale)}.cols b{font-weight:400;border-top:1px solid var(--line);width:100%;padding-top:5px}
+.cols [aria-current=true],.cols [aria-current=true] b{font-weight:600}.cols [aria-current=true] i{background:var(--bar)}
+.exp{display:grid;grid-template-columns:1fr auto;gap:0 14px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);border-radius:0;align-items:center}
+.exp small{display:block;font-size:14px;color:var(--soft)}.exp span{overflow-wrap:anywhere}.exp b{font-weight:600;white-space:nowrap}
+.empty{padding:20px 0;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);z-index:5;min-height:52px}#toast button{font-weight:600;text-decoration:underline}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:22px;width:min(720px,calc(100vw - 20px));max-width:none;max-height:92vh;overflow:auto}dialog::backdrop{background:#0b1726aa}
+dialog.wide{width:min(1100px,calc(100vw - 20px))}
+.stack{display:grid;gap:16px}.bot{position:sticky;bottom:-22px;background:var(--card);padding:12px 0 22px;margin-bottom:-22px;border-top:1px solid var(--line)}
+.dr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dr small{display:block;font-size:14px;color:var(--soft)}.dr .w{color:var(--err)}
+.ed{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}.ed.pic{grid-template-columns:minmax(0,1fr) minmax(0,360px)}
+#epic{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px;position:sticky;top:0}#epic img,#epic canvas{display:block;width:100%}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,190px) 44px;gap:6px;padding:6px 0}.it .a{text-align:right}.it select.no{border-color:var(--acc);border-width:2px}
+.meta{display:grid;grid-template-columns:minmax(0,1fr) 160px 110px;gap:8px}
+.ce{display:flex;gap:6px;margin-top:6px}.ce.s{padding-left:22px}
+progress{width:100%;height:10px;accent-color:var(--bar)}
+@media(max-width:760px){.top>.in{grid-template:"nav" "fig" "form" "chart"/minmax(0,1fr)}.low{grid-template-columns:minmax(0,1fr)}nav h1{font-size:18px}#month{min-width:0}nav .ic{width:40px}.ed.pic{grid-template-columns:minmax(0,1fr)}#epic{max-height:38vh;order:-1;position:static}
+.it{grid-template-columns:minmax(0,1fr) 84px 40px;padding:10px 0;border-bottom:1px solid var(--line)}.it select{grid-column:1/3;grid-row:2}.it button{grid-column:3;grid-row:1}
+.meta{grid-template-columns:minmax(0,1fr) 104px}.meta label:first-child{grid-column:1/-1}dialog{padding:16px}.bot{bottom:-16px;margin-bottom:-16px;padding-bottom:16px}
+#queue .q{grid-template-columns:minmax(0,1fr) auto}#queue .q select{grid-column:1/-1}}
+</style></head><body>
+<div id="note" hidden><div class="in"><span id="ntext"></span><button id="nbtn">Tallenna varmuuskopio</button></div></div>
+<header class="top"><div class="in">
+<nav aria-label="Kuukausi"><h1>Kulut</h1>
+<button class="ic" id="prev" aria-label="Edellinen kuukausi"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span id="month" aria-live="polite"></span>
+<button class="ic" id="next" aria-label="Seuraava kuukausi"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<button class="ic" id="gear" aria-label="Asetukset ja varmuuskopio"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button></nav>
+<section class="fig"><p>Käytetty yhteensä</p><p class="big" id="total">…</p><p class="left" id="left"></p><p id="cmp"></p></section>
+<div class="add"><h2>Lisää kuitti</h2>
+<div class="two"><button class="go" id="bfile">Tuo kuitti</button><button class="go" id="bcam">Ota kuva</button></div>
+<p class="sub">PDF- tai kuvakuitti, voit valita monta kerralla. Kuitit luetaan tällä laitteella.</p>
+<input type="file" id="file" accept=".pdf,application/pdf,image/*" multiple hidden><input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<form id="man" novalidate><h3>Lisää käsin</h3>
+<div class="two"><label class="f">Mitä?<input id="mwhat" maxlength="80" autocomplete="off" placeholder="Esim. vuokra"></label><label class="f">Summa, €<input id="mamt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+<label class="f">Luokka<select id="mcat"></select></label><label class="f">Päivä, jos ei tänään<input type="date" id="mdate"></label></div>
+<p class="err" id="merr" role="alert" hidden></p><button class="line">Tallenna</button></form></div>
+<div class="chart"><svg id="svg" role="img"></svg><div id="tip" hidden></div></div>
+</div></header>
+<section id="queue" hidden><div class="in"><h2>Mihin nämä kuuluvat?</h2><p style="margin:6px 0 14px">Sovellus ei tunnistanut näitä. Valitse luokka kerran, niin se muistetaan jatkossa.</p><div id="qrows"></div><p id="qmore" style="padding-top:10px"></p></div></section>
+<main class="in low"><div class="side"><section><h2>Mihin rahat menivät</h2><div id="bycat" style="margin-top:8px"></div></section>
+<section><h2>Kuusi kuukautta</h2><p class="sub" id="avg"></p><div class="cols" id="cols"></div></section></div>
+<section class="main"><div class="head"><h2 id="ltitle">Ostokset</h2><button class="line" id="unf" hidden>Näytä kaikki</button></div>
+<input type="search" id="q" placeholder="Hae tuotetta tai kauppaa kaikista kuukausista" aria-label="Hae"><div id="list"></div><button class="line" id="more" style="margin-top:16px" hidden>Näytä lisää</button></section></main>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Kumoa</button></div><div id="over" hidden>Pudota kuitit tähän</div>
+
+<dialog id="dimp" aria-labelledby="iti"><div class="stack"><h2 id="iti">Kuittien tuonti</h2>
+<div id="iask" class="stack" hidden><p>Valitsit <span id="icnt"></span> kuvaa. Ovatko ne eri kuitteja vai saman pitkän kuitin osia?</p><div class="row"><button class="go" id="isep">Eri kuitteja</button><button class="line" id="ijoin">Saman kuitin osia</button></div></div>
+<div id="iprog"><p id="ist" role="status"></p><progress id="ibar"></progress></div><div id="idr"></div>
+<div class="row bot"><button class="go" id="isave" hidden></button><button class="line" id="iclose">Peruuta</button></div></div></dialog>
+
+<dialog id="ded" class="wide" aria-labelledby="eti"><form id="eform" class="stack" novalidate><h2 id="eti">Tarkista kuitti</h2>
+<div class="ed" id="ebox"><div class="stack"><div class="meta"><label class="f">Kauppa<input id="eshop" maxlength="80"></label><label class="f">Päivä<input type="date" id="edate"></label><label class="f">Loppusumma<input id="etot" inputmode="decimal"></label></div>
+<div id="eits"></div><div class="row"><button type="button" class="line" id="eadd">Lisää rivi</button><button type="button" class="line" id="ediff" hidden>Lisää erotus riviksi</button><button type="button" class="line" id="eturn" hidden>Käännä kuva ja lue uudelleen</button><button type="button" class="line" id="eorig" hidden>Näytä alkuperäinen</button></div></div>
+<div id="epic" hidden></div></div>
+<div class="bot stack" style="gap:8px"><p id="esum" role="status"></p><p class="err" id="eerr" role="alert" hidden></p><div class="row"><button class="go">Valmis</button><button type="button" class="line" id="ecancel">Peruuta</button><button type="button" class="line" id="edel" hidden>Poista ostos</button></div></div></form></dialog>
+
+<dialog id="dset" aria-labelledby="sti"><form id="sform" class="stack" novalidate><h2 id="sti">Asetukset</h2>
+<label class="f">Kuukausibudjetti euroina (tyhjä = ei budjettia)<input id="sbud" inputmode="decimal" autocomplete="off"></label>
+<section><h3>Varmuuskopio</h3><p class="sub" style="margin:6px 0 10px">Tiedot ovat vain tällä laitteella. Tallenna kopio säännöllisesti, ja avaa sama tiedosto toisella laitteella, niin tiedot yhdistyvät. Alkuperäiset kuittitiedostot eivät sisälly kopioon. CSV-taulukkoa ei salata.</p><p class="sub" id="slast" style="margin-bottom:10px"></p>
+<div class="row"><button type="button" class="line" id="bsave">Tallenna varmuuskopio</button><button type="button" class="line" id="bopen">Avaa varmuuskopio</button><button type="button" class="line" id="bcsv">Lataa taulukkona (CSV)</button></div><input type="file" id="bfilein" accept=".json,application/json,.txt" hidden></section>
+<section><h3>Luokat</h3><p class="sub" style="margin-top:6px">Kun poistat luokan, sen tuotteet jäävät luokittelematta.</p><div id="scats"></div><button type="button" class="line" id="caddm" style="margin-top:12px">Lisää yläluokka</button></section>
+<p class="err" id="serr" role="alert" hidden></p><div class="row bot"><button class="go">Tallenna asetukset</button><button type="button" class="line" id="sclose">Peruuta</button></div></form></dialog>
+<dialog id="dpw" aria-labelledby="pti" style="width:min(440px,calc(100vw - 20px))"><form id="pform" class="stack" novalidate><h2 id="pti"></h2><p class="sub" id="ptx"></p>
+<label class="f">Salasana<input type="password" id="pw1"></label><label class="f" id="pl2">Salasana uudelleen<input type="password" id="pw2" autocomplete="new-password"></label>
+<p class="err" id="perr" role="alert" hidden></p><div class="row"><button class="go" id="pok"></button><button type="button" class="line" id="pcancel">Peruuta</button></div><button type="button" class="sub" id="pno" style="justify-self:start;padding:0;text-decoration:underline">Tallenna ilman salasanaa</button></form></dialog>
+<script src="luokat.js"></script><script src="lukija.js"></script><script src="sovellus.js"></script>
+</body></html>
